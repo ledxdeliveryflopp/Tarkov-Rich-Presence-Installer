@@ -18,7 +18,7 @@ class GitHubApi(Installer):
         super().__init__()
         self.releases_list = f'{GitHub.GITHUB_API}{GitHub.GITHUB_OWNER}/{GitHub.GITHUB_REPO}/releases'
         self.latest_release = f'{GitHub.GITHUB_API}{GitHub.GITHUB_OWNER}/{GitHub.GITHUB_REPO}/releases/latest'
-        self.token = 'Bearer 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'
+        self.token = 'Bearer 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' # noqa
 
     @logger.catch(reraise=True)
     def get_releases_list(self) -> ReleasesList:
