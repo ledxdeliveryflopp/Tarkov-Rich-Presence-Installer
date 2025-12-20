@@ -18,7 +18,6 @@ class GitHubApi(Installer):
         super().__init__()
         self.releases_list = f'{GitHub.GITHUB_API}{GitHub.GITHUB_OWNER}/{GitHub.GITHUB_REPO}/releases'
         self.latest_release = f'{GitHub.GITHUB_API}{GitHub.GITHUB_OWNER}/{GitHub.GITHUB_REPO}/releases/latest'
-        self.token = 'Bearer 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' # noqa
 
     @logger.catch(reraise=True)
     def get_releases_list(self) -> ReleasesList:
@@ -29,25 +28,21 @@ class GitHubApi(Installer):
     @logger.catch(reraise=True)
     def get_latest_release(self) -> ReleaseSchemas:
         print(locale.get_latest_release[settings.lang])
-        headers = {'Authorization': self.token}
-        response = httpx.get(
-            url=self.latest_release, headers=headers,
-        )
+        response = httpx.get(url=self.latest_release)
         validated = ReleaseSchemas(**response.json())
         return validated
 
     @logger.catch(reraise=True)
     def get_installer_version_release(self, version: str) -> ReleaseSchemas:
-        headers = {'Authorization': self.token}
         url = f'{GitHub.GITHUB_API}{GitHub.GITHUB_OWNER}/{GitHub.GITHUB_INSTALLER_REPO}/releases/tags/{version}'
-        response = httpx.get(url=url, headers=headers)
+        response = httpx.get(url=url)
         validated = ReleaseSchemas(**response.json())
         return validated
 
     @logger.catch(reraise=True)
     def download_release_file(self, asset_url: str, size: int | float, suffix: str) -> str:
         with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as download_file:
-            headers = {'Accept': 'application/octet-stream', 'Authorization': self.token}
+            headers = {'Accept': 'application/octet-stream'}
             find_response = httpx.get(url=asset_url, headers=headers)
             if find_response.status_code != 200:
                 new_location = find_response.headers['Location']
