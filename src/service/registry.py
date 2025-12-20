@@ -17,7 +17,7 @@ class WinRegistryService:
         if question in allowed_actions:
             if question == 'y':
                 script_directory = os.getcwd()
-                app_exe = rf'{script_directory}\main\main.exe'
+                app_exe = rf'{script_directory}\EFTDRP.exe'
                 registry_key = r'SOFTWARE\Microsoft\Windows\CurrentVersion\Run'
                 logger.info(f'Add new registry key -> {app_name}')
                 try:
