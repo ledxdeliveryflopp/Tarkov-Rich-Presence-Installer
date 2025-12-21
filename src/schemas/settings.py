@@ -12,8 +12,8 @@ class CoreSettings(BaseModel):
 
 class PresenceSettings(BaseModel):
     refresh_time: int
-    timer_mode: str
-    show_zero_prestige: Literal['divided', 'general']
+    timer_mode: Literal['divided', 'general']
+    show_zero_prestige: bool
 
 
 class RootSettings(BaseModel):

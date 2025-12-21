@@ -64,6 +64,7 @@ class CoreService(GitHubApi, WinRegistryService, AppConfigurator):
             current_version = current_app_manifest['tag']
         else:
             print(locale.app_manifest_dont_found[settings.lang])
+            print(locale.get_releases_list[settings.lang])
             release_data = self.select_app_release_from_list()
             if Version(release_data['tag']) < Version(Updater.minimal_startup_support):
                 startup_support = False

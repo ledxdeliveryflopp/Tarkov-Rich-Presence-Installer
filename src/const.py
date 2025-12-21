@@ -42,6 +42,11 @@ class Translation:
         'en_GB': 'App manifest dont found',
         'ru_RU': 'Манифест приложения не найден',
     }
+    get_releases_list: dict = {
+        'en_US': 'Getting list of releases',
+        'en_GB': 'Getting list of releases',
+        'ru_RU': 'Получение списка релизов',
+    }
     current_version: dict = {
         'en_US': 'Current version',
         'en_GB': 'Current version',
