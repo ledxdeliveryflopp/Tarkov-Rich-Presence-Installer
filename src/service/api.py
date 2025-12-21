@@ -21,21 +21,21 @@ class GitHubApi(Installer):
 
     @logger.catch(reraise=True)
     def get_releases_list(self) -> ReleasesList:
-        response = httpx.get(url=self.releases_list)
+        response = httpx.get(url=self.releases_list, timeout=120)
         validated = ReleasesList(response.json())
         return validated
 
     @logger.catch(reraise=True)
     def get_latest_release(self) -> ReleaseSchemas:
         print(locale.get_latest_release[settings.lang])
-        response = httpx.get(url=self.latest_release)
+        response = httpx.get(url=self.latest_release, timeout=120)
         validated = ReleaseSchemas(**response.json())
         return validated
 
     @logger.catch(reraise=True)
     def get_installer_version_release(self, version: str) -> ReleaseSchemas:
         url = f'{GitHub.GITHUB_API}{GitHub.GITHUB_OWNER}/{GitHub.GITHUB_INSTALLER_REPO}/releases/tags/{version}'
-        response = httpx.get(url=url)
+        response = httpx.get(url=url, timeout=120)
         validated = ReleaseSchemas(**response.json())
         return validated
 
@@ -43,7 +43,7 @@ class GitHubApi(Installer):
     def download_release_file(self, asset_url: str, size: int | float, suffix: str) -> str:
         with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as download_file:
             headers = {'Accept': 'application/octet-stream'}
-            find_response = httpx.get(url=asset_url, headers=headers)
+            find_response = httpx.get(url=asset_url, headers=headers, timeout=120)
             if find_response.status_code != 200:
                 new_location = find_response.headers['Location']
                 new_location_weight = httpx.get(url=new_location, headers=headers)
@@ -51,7 +51,7 @@ class GitHubApi(Installer):
             else:
                 new_location = asset_url
                 new_size = size
-            with httpx.stream(method='GET', url=new_location, headers=headers) as response:
+            with httpx.stream(method='GET', url=new_location, headers=headers, timeout=120) as response:
                 with tqdm(total=new_size, unit_scale=True, unit_divisor=1024, unit="B", colour='blue') as progress:
                     num_bytes_downloaded = response.num_bytes_downloaded
                     for chunk in response.iter_bytes():
