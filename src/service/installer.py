@@ -2,7 +2,6 @@ import hashlib
 import os
 import shutil
 import sys
-import webbrowser
 
 import py7zr
 from loguru import logger

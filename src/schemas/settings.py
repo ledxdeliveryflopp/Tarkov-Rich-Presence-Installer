@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import BaseModel
 
 
@@ -11,7 +13,7 @@ class CoreSettings(BaseModel):
 class PresenceSettings(BaseModel):
     refresh_time: int
     timer_mode: str
-    show_zero_prestige: bool
+    show_zero_prestige: Literal['divided', 'general']
 
 
 class RootSettings(BaseModel):
