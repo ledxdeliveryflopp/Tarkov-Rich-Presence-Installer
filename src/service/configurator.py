@@ -74,7 +74,6 @@ class AppConfigurator:
     @multiple_user_input(
         variants={
             'refresh_time': {'value': None, 'desc': f'{locale.refresh_time[settings.lang]} (секунды/seconds): '},
-            'timer_mode': {'value': None, 'desc': f'{locale.timer_type[settings.lang]}: '},
             'show_zero_prestige': {'value': None, 'desc': f'{locale.zero_prestige[settings.lang]} (True/False): '},
         }
     )
