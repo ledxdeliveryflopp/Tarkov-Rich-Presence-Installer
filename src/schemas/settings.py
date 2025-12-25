@@ -1,6 +1,4 @@
-from typing import Literal
-
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class CoreSettings(BaseModel):
@@ -11,9 +9,8 @@ class CoreSettings(BaseModel):
 
 
 class PresenceSettings(BaseModel):
-    refresh_time: int
+    refresh_time: int = Field(gt=1)
     show_zero_prestige: bool
-    show_logo_in_hideout: bool
 
 
 class RootSettings(BaseModel):

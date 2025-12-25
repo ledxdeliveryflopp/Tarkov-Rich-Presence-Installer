@@ -15,7 +15,6 @@ class Settings:
     def set_system_locale() -> str:
         current_locale = locale.getdefaultlocale()
         language, _ = current_locale
-        logger.info(f'Current system locale -> {language}')
         if language in Translation.allowed_langs:
             return language
         else:

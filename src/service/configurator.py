@@ -6,7 +6,7 @@ from pydantic import ValidationError
 
 from src.schemas.settings import AppSettings, PresenceSettings, CoreSettings
 from src.settings import settings
-from src.utils import single_user_input, multiple_user_input
+from src.utils import single_user_input, multiple_user_input, clear_console
 from src.const import Translation as locale
 
 
@@ -17,44 +17,8 @@ class AppConfigurator:
         new_data = {}
         for key, value in settings_vars.items():
             new_data[key] = value['value']
+        logger.info(f'Normalized app settings -> {new_data}')
         return new_data
-
-    @property
-    def get_current_manifest(self) -> dict | None:
-        try:
-            with open('release_manifest.json', 'r') as release_manifest_file:
-                data = json.load(release_manifest_file)
-                return data
-        except FileNotFoundError:
-            logger.info('release_manifest.json file not found')
-            return None
-
-    @property
-    def get_latest_manifest(self) -> dict | None:
-        try:
-            with open('release_manifest_latest.json', 'r') as release_manifest_file:
-                data = json.load(release_manifest_file)
-                return data
-        except FileNotFoundError:
-            logger.info('release_manifest_latest.json file not found')
-            return None
-
-    @staticmethod
-    @logger.catch
-    def update_release_data(app_version: str) -> None:
-        print(locale.update_manifest[settings.lang])
-        try:
-            with open('release_manifest_latest.json', 'r') as release_manifest_file:
-                data = json.load(release_manifest_file)
-                data['tag'] = app_version
-            with open('release_manifest.json', 'w') as release_manifest_file:
-                release_manifest_file.write(json.dumps(data, indent=4, ensure_ascii=True))
-        except FileNotFoundError as e:
-            logger.info('No release_manifest.json file found')
-            logger.info('Creating new release manifest')
-            data['tag'] = app_version
-            with open('release_manifest.json', 'w') as release_manifest_file:
-                release_manifest_file.write(json.dumps(data, indent=4, ensure_ascii=True))
 
     @staticmethod
     @logger.catch
@@ -96,7 +60,11 @@ class AppConfigurator:
             'profiler': {'value': None, 'desc': f'{locale.enable_profiler[settings.lang]} (True/False): '},
             'log_folder_path': {'value': None, 'desc': f'{locale.relative_log_folder[settings.lang]} (../logs): '},
             'deque_search': {'value': True, 'desc': f'{locale.use_deque[settings.lang]} (True/False): '},
-            'deque_max_depth': {'value': True, 'desc': f'{locale.deque_depth[settings.lang]} (int): '},
+            'deque_max_depth': {
+                'value': True,
+                'desc': f'{locale.deque_depth[settings.lang]} (int): ',
+                'optional': {'parent': 'deque_search', 'condition': '1 if parent_value is False else 1'}
+            },
         }
     )
     def __configure_app_core(self, settings_vars) -> CoreSettings:
@@ -114,6 +82,7 @@ class AppConfigurator:
             return self.__configure_app_core()
 
     @single_user_input(question=f'{locale.install_app_settings[settings.lang]} (y/n): ')
+    @clear_console
     def configure_app(self, question) -> None:
         print(locale.configurate_app[settings.lang])
         if question == 'y':
