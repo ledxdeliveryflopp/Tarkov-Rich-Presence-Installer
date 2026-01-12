@@ -352,6 +352,6 @@ class Translation:
 
 class Updater(StrEnum):
 
-    version: str = '1.1.0'
+    version: str = '1.1.1'
     registry_key: str = 'EFTDRP'
     minimal_startup_support: str = '0.1.7'
