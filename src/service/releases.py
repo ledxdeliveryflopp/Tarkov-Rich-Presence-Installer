@@ -102,8 +102,7 @@ class ReleasesService(GitHubApi):
     def get_release_manifest_data(release_assets: list[ReleaseAssetSchemas]) -> (str, str):
         print(locale.get_manifest_url[settings.lang])
         for data in release_assets:
-            if data.name == 'release_manifest.json' and data.content_type == 'application/json':
-                sys.stdout.flush()
+            if data.name == 'release_manifest.json':
                 return data.browser_download_url, data.size
 
     @logger.catch
