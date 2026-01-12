@@ -116,7 +116,7 @@ class Installer(GitHubApi, WinRegistryService, AppConfigurator):
         logger.debug(f'release data -> {release_data.model_dump()}')
         asset_data = None
         for asset in release_data.assets:
-            if asset.content_type == 'application/x-compressed':
+            if asset.name == 'dist.7z':
                 asset_data = asset
                 logger.info(f'release asset data -> {asset_data}')
         if not asset_data:
