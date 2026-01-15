@@ -9,6 +9,7 @@ class Settings:
 
     def __init__(self):
         self.lang: str = self.set_system_locale()
+        self.user_is_admin = None
 
     @staticmethod
     @logger.catch

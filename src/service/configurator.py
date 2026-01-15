@@ -1,4 +1,4 @@
-import json
+from typing import Optional
 
 import yaml
 from loguru import logger
@@ -22,10 +22,14 @@ class AppConfigurator:
 
     @staticmethod
     @logger.catch
-    def __set_settings(settings_data: dict) -> None:
+    def __set_settings(settings_data: dict, install_dir: Optional[str] = None) -> None:
         print(locale.write_settings[settings.lang])
-        with open('settings.yml', 'w', encoding='utf-8') as new_settings:
-            yaml.dump(settings_data, new_settings, allow_unicode=True, sort_keys=False)
+        if install_dir:
+            with open(rf'{install_dir}\settings.yml', 'w', encoding='utf-8') as new_settings:
+                yaml.dump(settings_data, new_settings, allow_unicode=True, sort_keys=False)
+        else:
+            with open('settings.yml', 'w', encoding='utf-8') as new_settings:
+                yaml.dump(settings_data, new_settings, allow_unicode=True, sort_keys=False)
 
     @single_user_input(question=f'{locale.chose_lang[settings.lang]} (ru/en): ')
     def __configure_app_lang(self, lang: str) -> str:

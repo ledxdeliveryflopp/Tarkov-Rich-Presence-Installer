@@ -1,6 +1,6 @@
 import os
 import shutil
-import sys
+from typing import Optional
 
 from loguru import logger
 
@@ -87,6 +87,16 @@ class ReleasesService(GitHubApi):
 
     @logger.catch
     @clear_console
+    def copy_app_manifest_to_install_dir(self, manifest_path: str, install_dir: str, suffix: str):
+        print(locale.copy_manifest[settings.lang])
+        dest_path = os.path.join(install_dir,  f'release_manifest_latest{suffix}')
+        logger.info(f'Copying manifest from -> {manifest_path} to -> {dest_path}')
+        shutil.copy(manifest_path, dest_path)
+        print(f"{locale.manifest[settings.lang]} -> '{manifest_path}'"
+              f" {locale.copied_to[settings.lang]} -> '{dest_path}'.")
+
+    @logger.catch
+    @clear_console
     def copy_app_manifest(self, manifest_path: str, suffix: str) -> None:
         print(locale.copy_manifest[settings.lang])
         current_path = os.getcwd()
@@ -107,7 +117,10 @@ class ReleasesService(GitHubApi):
 
     @logger.catch
     @clear_console
-    def download_app_manifest(self, manifest_url: str, size: int | float) -> None:
+    def download_app_manifest(self, manifest_url: str, size: int | float, install_dir: Optional[str] = None) -> None:
         print(locale.downloading_manifest[settings.lang])
         file_path = self.download_file(asset_url=manifest_url, size=size, suffix='.json')
-        self.copy_app_manifest(manifest_path=file_path, suffix='.json')
+        if install_dir:
+            self.copy_app_manifest_to_install_dir(manifest_path=file_path, install_dir=install_dir, suffix='.json')
+        else:
+            self.copy_app_manifest(manifest_path=file_path, suffix='.json')

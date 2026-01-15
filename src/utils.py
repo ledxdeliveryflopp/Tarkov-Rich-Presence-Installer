@@ -1,3 +1,4 @@
+import ctypes
 import os
 import sys
 import time
@@ -69,3 +70,15 @@ def calculate_upload_size(size: int) -> float:
 @logger.catch
 def get_sha256(sha_hash: str) -> str:
     return sha_hash.replace('sha256:', '')
+
+
+@logger.catch
+def get_user_is_admin() -> bool:
+    logger.info('Checking user is admin')
+    try:
+        data = ctypes.windll.shell32.IsUserAnAdmin()
+        logger.info(f'Check result -> {data}')
+        return data
+    except Exception as e:
+        logger.error(e)
+        return False

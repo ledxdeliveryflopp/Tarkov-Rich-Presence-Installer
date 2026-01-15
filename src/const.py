@@ -50,7 +50,7 @@ class Translation:
     install_autostart: dict = {
         'en_US': 'Add autostart...',
         'en_GB': 'Add autostart...',
-        'ru_RU': 'Устанавливаем ключ регистра...',
+        'ru_RU': 'Устанавливаем задачу...',
     }
     get_manifest_url: dict = {
         'en_US': '======>Getting manifest url for downloading last version',
@@ -352,6 +352,6 @@ class Translation:
 
 class Updater(StrEnum):
 
-    version: str = '1.1.1'
+    version: str = '1.1.2'
     registry_key: str = 'EFTDRP'
     minimal_startup_support: str = '0.1.7'

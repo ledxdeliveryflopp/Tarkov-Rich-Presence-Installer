@@ -3,6 +3,7 @@ import json
 import os
 import shutil
 import sys
+from typing import Optional
 
 import py7zr
 from loguru import logger
@@ -34,8 +35,11 @@ class Installer(GitHubApi, WinRegistryService, AppConfigurator):
 
     @logger.catch
     @clear_console
-    def extract_assets(self, assets_path: str):
-        extract_path = os.getcwd()
+    def extract_assets(self, assets_path: str, install_dir: Optional[str] = None):
+        if install_dir:
+            extract_path = install_dir
+        else:
+            extract_path = os.getcwd()
         logger.info(f'extracting {assets_path} to -> {extract_path}')
         print(f'{locale.app_unpack[settings.lang]} -> {extract_path}')
         try:
@@ -52,10 +56,15 @@ class Installer(GitHubApi, WinRegistryService, AppConfigurator):
 
     @logger.catch
     @clear_console
-    def install_downloaded_release(self, asset_path: str, suffix: str, file_git_hash: str) -> None:
+    def install_downloaded_release(
+            self, asset_path: str, suffix: str, file_git_hash: str, install_dir: Optional[str] = None,
+    ) -> None:
         print(locale.copy_release[settings.lang])
-        current_path = os.getcwd()
-        dest_path = rf'{current_path}{suffix}'
+        if install_dir:
+            dest_path = rf'{install_dir}dist{suffix}'
+        else:
+            current_path = os.getcwd()
+            dest_path = rf'{current_path}{suffix}'
         logger.info(f'copying {asset_path} -> {dest_path}')
         shutil.copy2(asset_path, dest_path)
         print(f"{locale.file_name[settings.lang]} -> '{asset_path}'"
@@ -100,10 +109,14 @@ class Installer(GitHubApi, WinRegistryService, AppConfigurator):
 
     @staticmethod
     @clear_console
-    def rename_manifest_file() -> None:
+    def rename_manifest_file(install_dir: Optional[str] = None) -> None:
         print('Сохранение манифеста релиза')
-        src = 'release_manifest_latest.json'
-        dst = 'release_manifest.json'
+        if install_dir:
+            src = fr'{install_dir}\release_manifest_latest.json'
+            dst = fr'{install_dir}\release_manifest.json'
+        else:
+            src = 'release_manifest_latest.json'
+            dst = 'release_manifest.json'
         manifest_exist = os.path.exists(dst)
         if manifest_exist is True:
             logger.debug('remove old manifest file')
@@ -112,7 +125,9 @@ class Installer(GitHubApi, WinRegistryService, AppConfigurator):
 
     @logger.catch
     @clear_console
-    def install_selected_release(self, release_data: ReleaseSchemas, startup_support: bool) -> None:
+    def install_selected_release(
+            self, release_data: ReleaseSchemas, startup_support: bool, install_dir: Optional[str] = None
+    ) -> None:
         logger.debug(f'release data -> {release_data.model_dump()}')
         asset_data = None
         for asset in release_data.assets:
@@ -128,7 +143,9 @@ class Installer(GitHubApi, WinRegistryService, AppConfigurator):
         download_url = asset_data.browser_download_url
         file_path = self.download_file(asset_url=download_url, size=asset_size, suffix='.7z')
         print(f'{locale.release_downloaded_to[settings.lang]} -> {file_path}')
-        self.install_downloaded_release(asset_path=file_path, suffix='.7z', file_git_hash=asset_sha256)
+        self.install_downloaded_release(
+            asset_path=file_path, suffix='.7z', file_git_hash=asset_sha256, install_dir=install_dir,
+        )
         self.delete_startup()
         if startup_support is True:
             self.add_to_registry()
